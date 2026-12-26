@@ -128,12 +128,24 @@ read_discovery_document <- function(path) {
 #' dd <- read_discovery_document(drive)
 #' ee <- get_raw_methods(dd)
 get_raw_methods <- function(dd) {
-  methods <- dd |>
-    pluck("resources") |>
-    map("methods") |>
-    compact() |>
-    list_flatten()
-  set_names(methods, map_chr(methods, "id"))
+  extract_methods <- function(x) {
+    methods <- x[["methods"]]
+    if (is.null(methods)) {
+      methods <- list()
+    }
+    resources <- x[["resources"]]
+    if (is.null(resources)) {
+      return(methods)
+    }
+    nested <- unlist(
+      lapply(resources, extract_methods),
+      recursive = FALSE,
+      use.names = FALSE
+    )
+    c(methods, nested)
+  }
+  methods <- extract_methods(dd)
+  stats::setNames(methods, vapply(methods, `[[`, character(1), "id"))
 }
 
 #' Groom method properties

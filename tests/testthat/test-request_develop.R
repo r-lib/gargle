@@ -59,6 +59,32 @@ test_that("request_build() does substitution and puts remainder in query", {
   expect_equal(req$url, "https://www.googleapis.com/A/xx/B?c=C")
 })
 
+test_that("request_build() handles {+var} reserved expansion templates", {
+  req <- request_build(
+    path = "v1/{+parent}/secrets",
+    params = list(parent = "projects/my-project", pageSize = 10)
+  )
+  expect_equal(
+    req$url,
+    "https://www.googleapis.com/v1/projects/my-project/secrets?pageSize=10"
+  )
+
+  req_action <- request_build(
+    path = "/v1/{+name}:access",
+    params = list(name = "projects/p/secrets/s/versions/latest")
+  )
+  expect_equal(
+    req_action$url,
+    "https://www.googleapis.com/v1/projects/p/secrets/s/versions/latest:access"
+  )
+
+  req_multi <- request_build(
+    path = "/v1/{+a}:{b}/{c}",
+    params = list(a = "x/y", b = "act", c = "z")
+  )
+  expect_equal(req_multi$url, "https://www.googleapis.com/v1/x/y:act/z")
+})
+
 test_that("request_build() suppresses API key if token is non-NULL", {
   req <- request_build(
     params = list(key = "key in params"),
