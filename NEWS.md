@@ -1,5 +1,7 @@
 # gargle (development version)
 
+* `request_build()` now handles `{+var}` reserved expansion path templates, and the discovery document ingest helper `get_raw_methods()` now traverses nested `resources` (#292).
+
 # gargle 1.7.0
 
 * The default (loopback) OAuth flow now verifies that the `state` returned with the authorization code matches the one gargle sent, as the pseudo-OOB flow already did. If the user denies consent, gargle now errors immediately with a clear message, instead of failing later with an HTTP 400.

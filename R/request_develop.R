@@ -172,6 +172,7 @@ request_build <- function(
   key = NULL,
   base_url = "https://www.googleapis.com"
 ) {
+  path <- gsub("(?<!\\{)\\{\\+", "{", path, perl = TRUE)
   path_param_names <- extract_path_names(path)
   path_params <- params[path_param_names]
   query_param_names <- setdiff(names(params), path_param_names)
@@ -220,7 +221,7 @@ check_params <- function(provided, spec, id, call = caller_env()) {
 ##  input: /v4/spreadsheets/{spreadsheetId}/sheets/{sheetId}:copyTo
 ## output: spreadsheetId, sheetId
 extract_path_names <- function(path) {
-  m <- gregexpr("\\{[^/]*\\}", path)
+  m <- gregexpr("\\{[^/}]*\\}", path)
   path_param_names <- regmatches(path, m)[[1]]
-  gsub("[\\{\\}]", "", path_param_names)
+  sub("^\\+", "", gsub("[\\{\\}]", "", path_param_names))
 }
